@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Project 4 - Dynamic To-Do List</title>
+
+    <style>
+        /* =========================
+           BASIC STYLING
+        ========================== */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient( 135deg, #2563eb, #7c3aed);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        /* =========================
+           TODO CONTAINER
+        ========================== */
+        
+        .container {
+            width: 500px;
+            max-width: 100%;
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        /* =========================
+           TITLE
+        ========================== */
+        
+        h1 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 25px;
+        }
+        /* =========================
+           INPUT AREA
+        ========================== */
+        
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        #taskInput {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 16px;
+            outline: none;
+        }
+        
+        #taskInput:focus {
+            border-color: #2563eb;
+        }
+        
+        #addButton {
+            padding: 12px 20px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        #addButton:hover {
+            background-color: #1d4ed8;
+        }
+        /* =========================
+           TASK LIST
+        ========================== */
+        
+        #taskList {
+            list-style: none;
+        }
+        
+        .task {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background-color: #f1f5f9;
+            border-radius: 6px;
+        }
+        /* =========================
+           TASK TEXT
+        ========================== */
+        
+        .task-text {
+            flex: 1;
+            cursor: pointer;
+            word-break: break-word;
+        }
+        /* Completed task */
+        
+        .completed .task-text {
+            text-decoration: line-through;
+            color: #64748b;
+        }
+        /* =========================
+           BUTTONS
+        ========================== */
+        
+        .complete-btn,
+        .delete-btn {
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .complete-btn {
+            background-color: #16a34a;
+        }
+        
+        .complete-btn:hover {
+            background-color: #15803d;
+        }
+        
+        .delete-btn {
+            background-color: #dc2626;
+        }
+        
+        .delete-btn:hover {
+            background-color: #b91c1c;
+        }
+        /* =========================
+           EMPTY MESSAGE
+        ========================== */
+        
+        #emptyMessage {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+        }
+        /* =========================
+           TASK COUNT
+        ========================== */
+        
+        #taskCount {
+            text-align: center;
+            margin-top: 20px;
+            color: #475569;
+            font-weight: bold;
+        }
+        /* =========================
+           MOBILE
+        ========================== */
+        
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+            }
+            .input-area {
+                flex-direction: column;
+            }
+            #addButton {
+                width: 100%;
+            }
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         TODO APPLICATION
+    ========================== -->
+
+    <div class="container">
+
+        <h1>My To-Do List</h1>
+
+
+        <!-- Input Area -->
+
+        <div class="input-area">
+
+            <input type="text" id="taskInput" placeholder="Enter a new task">
+
+            <button id="addButton">
+                Add Task
+            </button>
+
+        </div>
+
+
+        <!-- Empty Message -->
+
+        <p id="emptyMessage">
+            No tasks added yet.
+        </p>
+
+
+        <!-- Task List -->
+
+        <ul id="taskList"></ul>
+
+
+        <!-- Task Count -->
+
+        <p id="taskCount">
+            Total Tasks: 0
+        </p>
+
+    </div>
+
+
+    <!-- =========================
+         JAVASCRIPT
+    ========================== -->
+
+    <script>
+        /* =========================
+                   GET HTML ELEMENTS
+                ========================== */
+
+        const taskInput =
+            document.getElementById("taskInput");
+
+        const addButton =
+            document.getElementById("addButton");
+
+        const taskList =
+            document.getElementById("taskList");
+
+        const emptyMessage =
+            document.getElementById("emptyMessage");
+
+        const taskCount =
+            document.getElementById("taskCount");
+
+
+        /* =========================
+           ADD TASK FUNCTION
+        ========================== */
+
+        function addTask() {
+
+            // Get input value
+            const taskText =
+                taskInput.value.trim();
+
+
+            // Check empty input
+            if (taskText === "") {
+
+                alert("Please enter a task.");
+
+                return;
+            }
+
+
+            /* =========================
+               CREATE LI ELEMENT
+            ========================== */
+
+            const li =
+                document.createElement("li");
+
+            li.classList.add("task");
+
+
+            /* =========================
+               CREATE TASK TEXT
+            ========================== */
+
+            const span =
+                document.createElement("span");
+
+            span.classList.add("task-text");
+
+            span.textContent = taskText;
+
+
+            /* =========================
+               CREATE COMPLETE BUTTON
+            ========================== */
+
+            const completeButton =
+                document.createElement("button");
+
+            completeButton.textContent =
+                "Complete";
+
+            completeButton.classList.add(
+                "complete-btn"
+            );
+
+
+            /* =========================
+               CREATE DELETE BUTTON
+            ========================== */
+
+            const deleteButton =
+                document.createElement("button");
+
+            deleteButton.textContent =
+                "Delete";
+
+            deleteButton.classList.add(
+                "delete-btn"
+            );
+
+
+            /* =========================
+               COMPLETE TASK
+            ========================== */
+
+            completeButton.addEventListener(
+                "click",
+                function() {
+
+                    li.classList.toggle(
+                        "completed"
+                    );
+
+                    if (
+                        li.classList.contains(
+                            "completed"
+                        )
+                    ) {
+
+                        completeButton.textContent =
+                            "Undo";
+
+                    } else {
+
+                        completeButton.textContent =
+                            "Complete";
+
+                    }
+
+                }
+            );
+
+
+            /* =========================
+               DELETE TASK
+            ========================== */
+
+            deleteButton.addEventListener(
+                "click",
+                function() {
+
+                    li.remove();
+
+                    updateTaskCount();
+
+                }
+            );
+
+
+            /* =========================
+               ADD ELEMENTS TO LI
+            ========================== */
+
+            li.appendChild(span);
+
+            li.appendChild(completeButton);
+
+            li.appendChild(deleteButton);
+
+
+            /* =========================
+               ADD LI TO UL
+            ========================== */
+
+            taskList.appendChild(li);
+
+
+            /* =========================
+               CLEAR INPUT
+            ========================== */
+
+            taskInput.value = "";
+
+            taskInput.focus();
+
+
+            // Update count
+            updateTaskCount();
+
+        }
+
+
+        /* =========================
+           UPDATE TASK COUNT
+        ========================== */
+
+        function updateTaskCount() {
+
+            const totalTasks =
+                taskList.children.length;
+
+            taskCount.textContent =
+                "Total Tasks: " + totalTasks;
+
+
+            /* Show/hide empty message */
+
+            if (totalTasks === 0) {
+
+                emptyMessage.style.display =
+                    "block";
+
+            } else {
+
+                emptyMessage.style.display =
+                    "none";
+
+            }
+
+        }
+
+
+        /* =========================
+           BUTTON CLICK
+        ========================== */
+
+        addButton.addEventListener(
+            "click",
+            addTask
+        );
+
+
+        /* =========================
+           ENTER KEY
+        ========================== */
+
+        taskInput.addEventListener(
+            "keypress",
+            function(event) {
+
+                if (event.key === "Enter") {
+
+                    addTask();
+
+                }
+
+            }
+        );
+    </script>
+
+
+</body>
+
+</html>
